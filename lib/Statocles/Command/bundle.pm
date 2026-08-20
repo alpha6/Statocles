@@ -45,7 +45,11 @@ sub bundle_theme {
         my $dest = $theme_dest->child( $path );
         # Don't overwrite site-customized hooks
         next if ( $abs_path->stat->size == 0 && $dest->exists );
-        site->log->debug( sprintf 'Copying theme file "%s" to "%s"', $path, $dest );
+        # bundle_theme may be called during "statocles create", before a site
+        # object exists, so only log when one is available
+        if ( my $site = $Statocles::SITE ) {
+            $site->log->debug( sprintf 'Copying theme file "%s" to "%s"', $path, $dest );
+        }
         $dest->remove if $dest->exists;
         $dest->parent->mkpath;
         $abs_path->copy( $dest );
