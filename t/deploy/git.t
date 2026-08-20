@@ -165,8 +165,11 @@ subtest 'deploy with submodules and ignored files' => sub {
     $submodule->run( commit => '-m' => 'add README' );
 
     # Git::Repository sets the "GIT_WORK_TREE" envvar, which makes most
-    # submodule commands fail, so we have to unset it.
-    _git_run( $git, submodule => add => "file://$submoduledir",
+    # submodule commands fail, so we have to unset it. Use a plain local
+    # path URL, and allow the file transport, which newer Git (2.38+)
+    # disables by default.
+    _git_run( $git, '-c' => 'protocol.file.allow=always',
+        submodule => add => "$submoduledir",
         { env => { GIT_WORK_TREE => undef } }
     );
     _git_run( $git, commit => '-m' => 'add submodule' );

@@ -243,25 +243,30 @@ sub build_temp_site {
     $tmp->child( 'build_foo' )->mkpath;
     $tmp->child( 'deploy_foo' )->mkpath;
 
+    # Store plain strings in the config so they round-trip cleanly through
+    # YAML. Path::Tiny objects (especially tempdirs wrapping File::Temp::Dir)
+    # serialize as raw part arrays that newer Path::Tiny rejects.
+    my $path = "$tmp";
+
     my $config = {
         theme => {
             class => 'Statocles::Theme',
             args => {
-                store => $tmp->child( 'theme' ),
+                store => "$path/theme",
             },
         },
 
         build => {
             class => 'Statocles::Store',
             args => {
-                path => $tmp->child( 'build_site' ),
+                path => "$path/build_site",
             },
         },
 
         deploy => {
             class => 'Statocles::Deploy::File',
             args => {
-                path => $tmp->child( 'deploy_site' ),
+                path => "$path/deploy_site",
             },
         },
 
@@ -286,7 +291,7 @@ sub build_temp_site {
                 store => {
                     '$class' => 'Statocles::Store',
                     '$args' => {
-                        path => $tmp,
+                        path => $path,
                     },
                 },
             },
@@ -295,14 +300,14 @@ sub build_temp_site {
         build_foo => {
             class => 'Statocles::Store',
             args => {
-                path => $tmp->child( 'build_foo' ),
+                path => "$path/build_foo",
             },
         },
 
         deploy_foo => {
             class => 'Statocles::Deploy::File',
             args => {
-                path => $tmp->child( 'deploy_foo' ),
+                path => "$path/deploy_foo",
             },
         },
 
@@ -320,7 +325,7 @@ sub build_temp_site {
                 store => {
                     '$class' => 'Statocles::Store',
                     '$args' => {
-                        path => $tmp,
+                        path => $path,
                     },
                 },
             },

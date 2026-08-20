@@ -132,7 +132,12 @@ sub read_stdin {
         # XXX Is this also a problem on Windows?
         if ( -e '/dev/tty' ) {
             close STDIN;
-            open STDIN, '/dev/tty';
+            # If we can't open the TTY (e.g. no controlling terminal), fall
+            # back to /dev/null so STDIN is never left closed. An unbound
+            # STDIN lets later file opens silently reuse freed fd 0, which
+            # newer Path::Tiny versions warn about.
+            open STDIN, '<', '/dev/tty'
+                or open STDIN, '<', '/dev/null';
         }
 
         return $content;
